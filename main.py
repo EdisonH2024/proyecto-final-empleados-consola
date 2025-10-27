@@ -1,0 +1,114 @@
+from empleado import Empleado
+from jefe import Jefe
+from area import Area
+
+def menu_empleados():
+    while True:
+        print("\n👤 MENÚ EMPLEADOS")
+        print("1. Crear empleado")
+        print("2. Listar empleados")
+        print("3. Buscar empleado")
+        print("4. Eliminar empleado")
+        print("5. Calcular edad")
+        print("6. Crear jefe y asignar empleados")
+        print("7. Consultar empleados a cargo de un jefe")
+        print("8. Volver al menú principal")
+        opcion = input("Seleccione una opción: ")
+
+        match opcion:
+            case "1":
+                try:
+                    doc = input("Documento: ")
+                    ape = input("Apellidos: ")
+                    nom = input("Nombres: ")
+                    fnac = input("Fecha nacimiento (YYYY-MM-DD): ")
+                    fvinc = input("Fecha vinculación (YYYY-MM-DD): ")
+                    sal = float(input("Salario: "))
+                    emp = Empleado(doc, ape, nom, fnac, sal, fvinc)
+                    emp.guardar_en_excel()
+                except Exception as e:
+                    print(f"❌ Error: {e}")
+            case "2":
+                Empleado.listar_empleados()
+            case "3":
+                doc = input("Documento a buscar: ")
+                emp = Empleado.buscar_empleado(doc)
+                print(emp if emp else "⚠️ Empleado no encontrado.")
+            case "4":
+                doc = input("Documento a eliminar: ")
+                Empleado.eliminar_empleado(doc)
+            case "5":
+                doc = input("Documento: ")
+                Empleado.calcular_edad(doc)
+            case "6":
+                try:
+                    doc = input("Documento jefe: ")
+                    ape = input("Apellidos: ")
+                    nom = input("Nombres: ")
+                    fnac = input("Fecha nacimiento (YYYY-MM-DD): ")
+                    fvinc = input("Fecha vinculación (YYYY-MM-DD): ")
+                    sal = float(input("Salario: "))
+                    jefe = Jefe(doc, ape, nom, fnac, sal, fvinc)
+                    while True:
+                        emp_doc = input("Documento de empleado a cargo (Enter para terminar): ")
+                        if emp_doc == "":
+                            break
+                        jefe.agregar_empleado_a_cargo(emp_doc)
+                    jefe.guardar_empleados_a_cargo()
+                except Exception as e:
+                    print(f"❌ Error: {e}")
+            case "7":
+                doc = input("Documento del jefe: ")
+                Jefe.consultar_empleados_a_cargo(doc)
+            case "8":
+                break
+            case _:
+                print("⚠️ Opción inválida.")
+
+def menu_areas():
+    while True:
+        print("\n🏢 MENÚ ÁREAS")
+        print("1. Crear área y asignar empleados")
+        print("2. Volver al menú principal")
+        opcion = input("Seleccione una opción: ")
+
+        match opcion:
+            case "1":
+                try:
+                    nombre = input("Nombre del área: ")
+                    descripcion = input("Descripción del área: ")
+                    area = Area(nombre, descripcion)
+                    while True:
+                        doc_emp = input("Documento de empleado a agregar (Enter para terminar): ")
+                        if doc_emp == "":
+                            break
+                        area.agregar_empleado(doc_emp)
+                    area.guardar_en_excel()
+                except Exception as e:
+                    print(f"❌ Error: {e}")
+            case "2":
+                break
+            case _:
+                print("⚠️ Opción inválida.")
+
+def menu_principal():
+    while True:
+        print("\n📂 MENÚ PRINCIPAL")
+        print("1. Ingresar a Empleados")
+        print("2. Ingresar a Áreas")
+        print("3. Salir")
+        opcion = input("Seleccione una opción: ")
+
+        match opcion:
+            case "1":
+                menu_empleados()
+            case "2":
+                menu_areas()
+            case "3":
+                print("👋 Saliendo del sistema.")
+                break
+            case _:
+                print("⚠️ Opción inválida.")
+
+if __name__ == "__main__":
+    menu_principal()
