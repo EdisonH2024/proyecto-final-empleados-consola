@@ -1,19 +1,23 @@
 import openpyxl
+from empleado import Empleado
 
 class Area:
-    def __init__(self, nombre_area, descripcion):
+    def __init__(self, id_area, nombre_area, descripcion):
         try:
+            self.__id_area = str(id_area).strip()
             self.__nombre_area = nombre_area.strip().title()
             self.__descripcion = descripcion.strip()
             self.__lista_empleados = []
         except Exception as e:
             raise ValueError(f"Error al crear área: {e}")
 
-    def agregar_empleado(self, documento_empleado):
+    def agregar_empleado(self, documento_empleado, archivo='empleados.xlsx'):
         try:
             documento_empleado = str(documento_empleado).strip()
             if documento_empleado == "":
                 raise ValueError("Documento de empleado no puede estar vacío.")
+            if not Empleado.buscar_empleado(documento_empleado, archivo):
+                raise ValueError(f"Empleado con documento {documento_empleado} no existe.")
             self.__lista_empleados.append(documento_empleado)
             print(f"✅ Empleado {documento_empleado} agregado al área {self.__nombre_area}.")
         except Exception as e:
@@ -24,22 +28,39 @@ class Area:
             wb = openpyxl.load_workbook(archivo)
             if 'Areas' not in wb.sheetnames:
                 hoja_areas = wb.create_sheet('Areas')
-                hoja_areas.append(["NombreArea", "Descripcion", "Empleados"])
+                hoja_areas.append(["IDArea", "NombreArea", "Descripcion", "Empleados"])
+
             hoja = wb['Areas']
 
-            # Eliminar registros anteriores del mismo área
-            filas = list(hoja.iter_rows(values_only=True))
-            hoja.delete_rows(2, hoja.max_row)
-            for fila in filas[1:]:
-                if str(fila[0]) != str(self.__nombre_area):
-                    hoja.append(fila)
+            # Validar si el área ya existe por ID o nombre
+            for fila in hoja.iter_rows(min_row=2, values_only=True):
+                if str(fila[0]) == self.__id_area or str(fila[1]).strip().title() == self.__nombre_area:
+                    print(f"⚠️ El área '{self.__nombre_area}' o ID '{self.__id_area}' ya existe. No se guardó.")
+                    return
 
             hoja.append([
+                self.__id_area,
                 self.__nombre_area,
                 self.__descripcion,
                 ','.join(self.__lista_empleados)
             ])
             wb.save(archivo)
-            print("📁 Área guardada en hoja 'Areas'.")
+            print("📁 Área guardada exitosamente.")
         except Exception as e:
             print(f"❌ Error al guardar área en Excel: {e}")
+
+    @staticmethod
+    def consultar_empleados_por_area(nombre_area, archivo='empleados.xlsx'):
+        try:
+            wb = openpyxl.load_workbook(archivo)
+            hoja = wb['Areas']
+            for fila in hoja.iter_rows(min_row=2, values_only=True):
+                if str(fila[1]).strip().title() == nombre_area.strip().title():
+                    empleados = fila[3].split(',') if fila[3] else []
+                    print(f"📋 Empleados en el área '{nombre_area}':")
+                    for emp in empleados:
+                        print(f"- {emp}")
+                    return
+            print(f"⚠️ Área '{nombre_area}' no encontrada.")
+        except Exception as e:
+            print(f"❌ Error al consultar empleados por área: {e}")

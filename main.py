@@ -91,15 +91,17 @@ def menu_areas():
     while True:
         print("\n🏢 MENÚ ÁREAS")
         print("1. Crear área y asignar empleados")
-        print("2. Volver al menú principal")
+        print("2. Consultar empleados por área")
+        print("3. Volver al menú principal")
         opcion = input("Seleccione una opción: ")
 
         match opcion:
             case "1":
                 try:
+                    id_area = input("ID del área: ")
                     nombre = input("Nombre del área: ")
                     descripcion = input("Descripción del área: ")
-                    area = Area(nombre, descripcion)
+                    area = Area(id_area, nombre, descripcion)
                     while True:
                         doc_emp = input("Documento de empleado a agregar (Enter para terminar): ")
                         if doc_emp == "":
@@ -109,10 +111,13 @@ def menu_areas():
                 except Exception as e:
                     print(f"❌ Error: {e}")
             case "2":
+                nombre = input("Nombre del área a consultar: ")
+                Area.consultar_empleados_por_area(nombre)
+            case "3":
                 break
             case _:
                 print("⚠️ Opción inválida.")
-
+                
 def menu_principal():
     while True:
         print("\n📂 MENÚ PRINCIPAL")

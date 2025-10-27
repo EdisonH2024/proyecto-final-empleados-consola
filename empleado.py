@@ -45,20 +45,30 @@ class Empleado:
         try:
             try:
                 wb = openpyxl.load_workbook(archivo)
+                if 'Empleados' not in wb.sheetnames:
+                    hoja = wb.create_sheet('Empleados')
+                    hoja.append([
+                        "Documento", "Apellidos", "Nombres", "FechaNacimiento", "Salario", "FechaVinculacion"
+                    ])
+                else:
+                    hoja = wb['Empleados']
             except FileNotFoundError:
                 wb = openpyxl.Workbook()
-                wb.active.title = 'Empleados'
-                wb['Empleados'].append([
+                hoja = wb.active
+                hoja.title = 'Empleados'
+                hoja.append([
                     "Documento", "Apellidos", "Nombres", "FechaNacimiento", "Salario", "FechaVinculacion"
                 ])
 
-            hoja = wb['Empleados']
-
             # Validar si el documento ya existe
+            documentos_existentes = set()
             for fila in hoja.iter_rows(min_row=2, values_only=True):
-                if str(fila[0]) == str(self.__documento):
-                    print(f"⚠️ Ya existe un empleado con documento {self.__documento}. No se guardó.")
-                    return
+                if fila[0] is not None:
+                    documentos_existentes.add(str(fila[0]).strip())
+
+            if str(self.__documento).strip() in documentos_existentes:
+                print(f"⚠️ Ya existe un empleado con documento {self.__documento}. No se guardó.")
+                return
 
             hoja.append([
                 self.__documento,
