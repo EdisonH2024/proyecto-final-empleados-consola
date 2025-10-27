@@ -20,21 +20,24 @@ class Jefe(Empleado):
         try:
             wb = openpyxl.load_workbook(archivo)
             if 'Jefes' not in wb.sheetnames:
-                hoja_jefes = wb.create_sheet('Jefes')
-                hoja_jefes.append(["DocumentoJefe", "EmpleadosACargo"])
-            hoja = wb['Jefes']
+                hoja = wb.create_sheet('Jefes')
+                hoja.append(["DocumentoJefe", "EmpleadosACargo"])
+            else:
+                hoja = wb['Jefes']
 
-            # Eliminar registros anteriores del mismo jefe
-            filas = list(hoja.iter_rows(values_only=True))
-            hoja.delete_rows(2, hoja.max_row)
-            for fila in filas[1:]:
-                if str(fila[0]) != str(self._Empleado__documento):
-                    hoja.append(fila)
+            actualizado = False
+            for fila in hoja.iter_rows(min_row=2):
+                if str(fila[0].value).strip() == str(self._Empleado__documento).strip():
+                    fila[1].value = ','.join(self.__empleados_a_cargo)
+                    actualizado = True
+                    break
 
-            hoja.append([
-                self._Empleado__documento,
-                ','.join(self.__empleados_a_cargo)
-            ])
+            if not actualizado:
+                hoja.append([
+                    self._Empleado__documento,
+                    ','.join(self.__empleados_a_cargo)
+                ])
+
             wb.save(archivo)
             print("📁 Empleados a cargo guardados en hoja 'Jefes'.")
         except Exception as e:
@@ -44,9 +47,13 @@ class Jefe(Empleado):
     def consultar_empleados_a_cargo(documento_jefe, archivo='empleados.xlsx'):
         try:
             wb = openpyxl.load_workbook(archivo)
+            if 'Jefes' not in wb.sheetnames:
+                print("⚠️ La hoja 'Jefes' no existe.")
+                return
+
             hoja = wb['Jefes']
             for fila in hoja.iter_rows(min_row=2, values_only=True):
-                if str(fila[0]) == str(documento_jefe):
+                if str(fila[0]).strip() == str(documento_jefe).strip():
                     empleados = fila[1].split(',') if fila[1] else []
                     print(f"📋 Empleados a cargo del jefe {documento_jefe}:")
                     for emp in empleados:
