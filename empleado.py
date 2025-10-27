@@ -1,23 +1,36 @@
 import openpyxl
 from datetime import datetime
+import re
 
 class Empleado:
     def __init__(self, documento, apellidos, nombres, fecha_nacimiento, salario, fecha_vinculacion):
         try:
-            self.__documento = str(documento).strip()
-            self.__apellidos = apellidos.strip().title()
-            self.__nombres = nombres.strip().title()
-            self.__fecha_nacimiento = self.validar_fecha(fecha_nacimiento)
+            self.__documento = self.validar_documento(documento)
+            self.__apellidos = self.validar_texto(apellidos, "Apellidos")
+            self.__nombres = self.validar_texto(nombres, "Nombres")
+            self.__fecha_nacimiento = self.validar_fecha(fecha_nacimiento, "Fecha de nacimiento")
             self.__salario = self.validar_salario(salario)
-            self.__fecha_vinculacion = self.validar_fecha(fecha_vinculacion)
+            self.__fecha_vinculacion = self.validar_fecha(fecha_vinculacion, "Fecha de vinculación")
         except Exception as e:
             raise ValueError(f"Error al crear empleado: {e}")
 
-    def validar_fecha(self, fecha_texto):
+    def validar_documento(self, documento):
+        documento = str(documento).strip()
+        if not documento.isdigit():
+            raise ValueError("El documento debe contener solo números.")
+        return documento
+
+    def validar_texto(self, texto, campo):
+        texto = texto.strip().title()
+        if not re.fullmatch(r"[A-Za-zÁÉÍÓÚÑáéíóúñ\s]+", texto):
+            raise ValueError(f"{campo} debe contener solo letras y espacios.")
+        return texto
+
+    def validar_fecha(self, fecha_texto, campo):
         try:
             return datetime.strptime(fecha_texto, "%Y-%m-%d").date()
         except ValueError:
-            raise ValueError(f"Formato de fecha inválido: {fecha_texto}. Use YYYY-MM-DD.")
+            raise ValueError(f"{campo} inválida: {fecha_texto}. Use el formato YYYY-MM-DD.")
 
     def validar_salario(self, salario):
         try:
@@ -26,7 +39,7 @@ class Empleado:
                 raise ValueError("El salario no puede ser negativo.")
             return salario_float
         except ValueError:
-            raise ValueError(f"Salario inválido: {salario}. Debe ser un número positivo.")
+            raise ValueError("El salario debe ser un número positivo.")
 
     def guardar_en_excel(self, archivo='empleados.xlsx'):
         try:
@@ -44,7 +57,7 @@ class Empleado:
             # Validar si el documento ya existe
             for fila in hoja.iter_rows(min_row=2, values_only=True):
                 if str(fila[0]) == str(self.__documento):
-                    print(f"⚠️ Ya existe un empleado con documento {self.__documento}.")
+                    print(f"⚠️ Ya existe un empleado con documento {self.__documento}. No se guardó.")
                     return
 
             hoja.append([
@@ -121,3 +134,34 @@ class Empleado:
         except Exception as e:
             print(f"❌ Error al calcular edad: {e}")
             return None
+
+    @staticmethod
+    def editar_empleado(documento, nuevos_datos, archivo='empleados.xlsx'):
+        try:
+            wb = openpyxl.load_workbook(archivo)
+            hoja = wb['Empleados']
+            filas = list(hoja.iter_rows(values_only=True))
+            hoja.delete_rows(2, hoja.max_row)
+            actualizado = False
+
+            for fila in filas[1:]:
+                if str(fila[0]) == str(documento):
+                    hoja.append([
+                        documento,
+                        nuevos_datos['apellidos'],
+                        nuevos_datos['nombres'],
+                        nuevos_datos['fecha_nacimiento'],
+                        nuevos_datos['salario'],
+                        nuevos_datos['fecha_vinculacion']
+                    ])
+                    actualizado = True
+                else:
+                    hoja.append(fila)
+
+            wb.save(archivo)
+            if actualizado:
+                print(f"✏️ Empleado {documento} actualizado correctamente.")
+            else:
+                print(f"⚠️ No se encontró el empleado con documento {documento}.")
+        except Exception as e:
+            print(f"❌ Error al editar empleado: {e}")

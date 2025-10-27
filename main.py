@@ -12,7 +12,8 @@ def menu_empleados():
         print("5. Calcular edad")
         print("6. Crear jefe y asignar empleados")
         print("7. Consultar empleados a cargo de un jefe")
-        print("8. Volver al menú principal")
+        print("8. Editar empleado")
+        print("9. Volver al menú principal")
         opcion = input("Seleccione una opción: ")
 
         match opcion:
@@ -61,6 +62,27 @@ def menu_empleados():
                 doc = input("Documento del jefe: ")
                 Jefe.consultar_empleados_a_cargo(doc)
             case "8":
+                doc = input("Documento del empleado a editar: ")
+                if Empleado.buscar_empleado(doc):
+                    try:
+                        ape = input("Nuevo apellidos: ")
+                        nom = input("Nuevo nombres: ")
+                        fnac = input("Nueva fecha nacimiento (YYYY-MM-DD): ")
+                        fvinc = input("Nueva fecha vinculación (YYYY-MM-DD): ")
+                        sal = float(input("Nuevo salario: "))
+                        nuevos = {
+                            "apellidos": ape.strip().title(),
+                            "nombres": nom.strip().title(),
+                            "fecha_nacimiento": fnac,
+                            "salario": sal,
+                            "fecha_vinculacion": fvinc
+                        }
+                        Empleado.editar_empleado(doc, nuevos)
+                    except Exception as e:
+                        print(f"❌ Error al editar: {e}")
+                else:
+                    print("⚠️ Empleado no encontrado.")
+            case "9":
                 break
             case _:
                 print("⚠️ Opción inválida.")
