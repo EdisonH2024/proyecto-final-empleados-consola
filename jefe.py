@@ -21,25 +21,23 @@ class Jefe(Empleado):
             wb = openpyxl.load_workbook(archivo)
             if 'Jefes' not in wb.sheetnames:
                 hoja = wb.create_sheet('Jefes')
-                hoja.append(["DocumentoJefe", "EmpleadosACargo"])
+                hoja.append(["DocumentoJefe", "DocumentoEmpleado"])
             else:
                 hoja = wb['Jefes']
 
-            actualizado = False
-            for fila in hoja.iter_rows(min_row=2):
-                if str(fila[0].value).strip() == str(self._Empleado__documento).strip():
-                    fila[1].value = ','.join(self.__empleados_a_cargo)
-                    actualizado = True
-                    break
+            # Eliminar filas anteriores del mismo jefe
+            filas = list(hoja.iter_rows(values_only=True))
+            hoja.delete_rows(2, hoja.max_row)
+            for fila in filas[1:]:
+                if str(fila[0]) != str(self._Empleado__documento):
+                    hoja.append(fila)
 
-            if not actualizado:
-                hoja.append([
-                    self._Empleado__documento,
-                    ','.join(self.__empleados_a_cargo)
-                ])
+            # Agregar nuevas filas por cada empleado
+            for emp_doc in self.__empleados_a_cargo:
+                hoja.append([self._Empleado__documento, emp_doc])
 
             wb.save(archivo)
-            print("📁 Empleados a cargo guardados en hoja 'Jefes'.")
+            print("📁 Empleados a cargo guardados correctamente.")
         except Exception as e:
             print(f"❌ Error al guardar empleados a cargo: {e}")
 
@@ -52,13 +50,16 @@ class Jefe(Empleado):
                 return
 
             hoja = wb['Jefes']
+            empleados = []
             for fila in hoja.iter_rows(min_row=2, values_only=True):
                 if str(fila[0]).strip() == str(documento_jefe).strip():
-                    empleados = fila[1].split(',') if fila[1] else []
-                    print(f"📋 Empleados a cargo del jefe {documento_jefe}:")
-                    for emp in empleados:
-                        print(f"- {emp}")
-                    return
-            print(f"⚠️ No se encontró información de empleados a cargo para el jefe {documento_jefe}.")
+                    empleados.append(fila[1])
+
+            if empleados:
+                print(f"📋 Empleados a cargo del jefe {documento_jefe}:")
+                for emp in empleados:
+                    print(f"- {emp}")
+            else:
+                print(f"⚠️ No se encontraron empleados a cargo para el jefe {documento_jefe}.")
         except Exception as e:
             print(f"❌ Error al consultar empleados a cargo: {e}")
