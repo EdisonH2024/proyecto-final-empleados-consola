@@ -91,8 +91,9 @@ def menu_areas():
     while True:
         print("\n🏢 MENÚ ÁREAS")
         print("1. Crear área y asignar empleados")
-        print("2. Consultar empleados por área")
-        print("3. Volver al menú principal")
+        print("2. Consultar empleados por nombre de área")
+        print("3. Consultar empleados por ID de área")
+        print("4. Volver al menú principal")
         opcion = input("Seleccione una opción: ")
 
         match opcion:
@@ -114,10 +115,13 @@ def menu_areas():
                 nombre = input("Nombre del área a consultar: ")
                 Area.consultar_empleados_por_area(nombre)
             case "3":
+                id_area = input("ID del área a consultar: ")
+                Area.consultar_empleados_por_id(id_area)
+            case "4":
                 break
             case _:
                 print("⚠️ Opción inválida.")
-                
+
 def menu_principal():
     while True:
         print("\n📂 MENÚ PRINCIPAL")

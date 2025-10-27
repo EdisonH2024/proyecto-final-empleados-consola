@@ -27,14 +27,14 @@ class Area:
         try:
             wb = openpyxl.load_workbook(archivo)
             if 'Areas' not in wb.sheetnames:
-                hoja_areas = wb.create_sheet('Areas')
-                hoja_areas.append(["IDArea", "NombreArea", "Descripcion", "Empleados"])
+                hoja = wb.create_sheet('Areas')
+                hoja.append(["IDArea", "NombreArea", "Descripcion", "Empleados"])
 
             hoja = wb['Areas']
 
             # Validar si el área ya existe por ID o nombre
             for fila in hoja.iter_rows(min_row=2, values_only=True):
-                if str(fila[0]) == self.__id_area or str(fila[1]).strip().title() == self.__nombre_area:
+                if str(fila[0]).strip() == self.__id_area or str(fila[1]).strip().title() == self.__nombre_area:
                     print(f"⚠️ El área '{self.__nombre_area}' o ID '{self.__id_area}' ya existe. No se guardó.")
                     return
 
@@ -50,17 +50,41 @@ class Area:
             print(f"❌ Error al guardar área en Excel: {e}")
 
     @staticmethod
+    def consultar_empleados_por_id(id_area, archivo='empleados.xlsx'):
+        try:
+            wb = openpyxl.load_workbook(archivo)
+            if 'Areas' not in wb.sheetnames:
+                print("⚠️ La hoja 'Areas' no existe.")
+                return
+
+            hoja = wb['Areas']
+            for fila in hoja.iter_rows(min_row=2, values_only=True):
+                if str(fila[0]).strip() == str(id_area).strip():
+                    empleados = fila[3].split(',') if fila[3] else []
+                    print(f"📋 Empleados en el área ID '{id_area}':")
+                    for emp in empleados:
+                        print(f"- {emp.strip()}")
+                    return
+            print(f"⚠️ Área con ID '{id_area}' no encontrada.")
+        except Exception as e:
+            print(f"❌ Error al consultar empleados por ID de área: {e}")
+
+    @staticmethod
     def consultar_empleados_por_area(nombre_area, archivo='empleados.xlsx'):
         try:
             wb = openpyxl.load_workbook(archivo)
+            if 'Areas' not in wb.sheetnames:
+                print("⚠️ La hoja 'Areas' no existe.")
+                return
+
             hoja = wb['Areas']
             for fila in hoja.iter_rows(min_row=2, values_only=True):
                 if str(fila[1]).strip().title() == nombre_area.strip().title():
                     empleados = fila[3].split(',') if fila[3] else []
                     print(f"📋 Empleados en el área '{nombre_area}':")
                     for emp in empleados:
-                        print(f"- {emp}")
+                        print(f"- {emp.strip()}")
                     return
             print(f"⚠️ Área '{nombre_area}' no encontrada.")
         except Exception as e:
-            print(f"❌ Error al consultar empleados por área: {e}")
+            print(f"❌ Error al consultar empleados por nombre de área: {e}")
