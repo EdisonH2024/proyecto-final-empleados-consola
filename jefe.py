@@ -14,7 +14,7 @@ class Jefe(Empleado):
             self.__empleados_a_cargo.append(documento_empleado)
             print(f"✅ Empleado {documento_empleado} asignado al jefe {self._Empleado__documento}.")
         except Exception as e:
-            print(f"❌ Error al asignar empleado: {e}")
+            print(f" Error al asignar empleado: {e}")
 
     def guardar_empleados_a_cargo(self, archivo='empleados.xlsx'):
         try:
@@ -39,7 +39,7 @@ class Jefe(Empleado):
             wb.save(archivo)
             print("📁 Empleados a cargo guardados correctamente.")
         except Exception as e:
-            print(f"❌ Error al guardar empleados a cargo: {e}")
+            print(f" Error al guardar empleados a cargo: {e}")
 
     @staticmethod
     def consultar_empleados_a_cargo(documento_jefe, archivo='empleados.xlsx'):
@@ -62,4 +62,4 @@ class Jefe(Empleado):
             else:
                 print(f"⚠️ No se encontraron empleados a cargo para el jefe {documento_jefe}.")
         except Exception as e:
-            print(f"❌ Error al consultar empleados a cargo: {e}")
+            print(f" Error al consultar empleados a cargo: {e}")

@@ -9,6 +9,7 @@ class Empleado:
             self.__apellidos = self.validar_texto(apellidos, "Apellidos")
             self.__nombres = self.validar_texto(nombres, "Nombres")
             self.__fecha_nacimiento = self.validar_fecha(fecha_nacimiento, "Fecha de nacimiento")
+            self.validar_mayoria_edad(self.__fecha_nacimiento)
             self.__salario = self.validar_salario(salario)
             self.__fecha_vinculacion = self.validar_fecha(fecha_vinculacion, "Fecha de vinculación")
         except Exception as e:
@@ -31,6 +32,12 @@ class Empleado:
             return datetime.strptime(fecha_texto, "%Y-%m-%d").date()
         except ValueError:
             raise ValueError(f"{campo} inválida: {fecha_texto}. Use el formato YYYY-MM-DD.")
+
+    def validar_mayoria_edad(self, fecha_nacimiento):
+        hoy = datetime.today().date()
+        edad = hoy.year - fecha_nacimiento.year - ((hoy.month, hoy.day) < (fecha_nacimiento.month, fecha_nacimiento.day))
+        if edad < 18:
+            raise ValueError("La empresa solo admite empleados mayores o iguales a 18 años.")
 
     def validar_salario(self, salario):
         try:
@@ -60,14 +67,13 @@ class Empleado:
                     "Documento", "Apellidos", "Nombres", "FechaNacimiento", "Salario", "FechaVinculacion"
                 ])
 
-            # Validar si el documento ya existe
             documentos_existentes = set()
             for fila in hoja.iter_rows(min_row=2, values_only=True):
                 if fila[0] is not None:
                     documentos_existentes.add(str(fila[0]).strip())
 
             if str(self.__documento).strip() in documentos_existentes:
-                print(f"⚠️ Ya existe un empleado con documento {self.__documento}. No se guardó.")
+                print(f" Ya existe un empleado con documento {self.__documento}. No se guardó.")
                 return
 
             hoja.append([
@@ -81,7 +87,7 @@ class Empleado:
             wb.save(archivo)
             print("✅ Empleado guardado exitosamente.")
         except Exception as e:
-            print(f"❌ Error al guardar en Excel: {e}")
+            print(f" Error al guardar en Excel: {e}")
 
     @staticmethod
     def listar_empleados(archivo='empleados.xlsx'):
@@ -92,7 +98,7 @@ class Empleado:
             for fila in hoja.iter_rows(min_row=2, values_only=True):
                 print(fila)
         except Exception as e:
-            print(f"❌ Error al listar empleados: {e}")
+            print(f" Error al listar empleados: {e}")
 
     @staticmethod
     def buscar_empleado(documento, archivo='empleados.xlsx'):
@@ -104,7 +110,7 @@ class Empleado:
                     return fila
             return None
         except Exception as e:
-            print(f"❌ Error al buscar empleado: {e}")
+            print(f" Error al buscar empleado: {e}")
             return None
 
     @staticmethod
@@ -126,7 +132,7 @@ class Empleado:
             else:
                 print(f"⚠️ No se encontró el empleado con documento {documento}.")
         except Exception as e:
-            print(f"❌ Error al eliminar empleado: {e}")
+            print(f" Error al eliminar empleado: {e}")
 
     @staticmethod
     def calcular_edad(documento, archivo='empleados.xlsx'):
@@ -142,7 +148,7 @@ class Empleado:
                 print("⚠️ Empleado no encontrado.")
                 return None
         except Exception as e:
-            print(f"❌ Error al calcular edad: {e}")
+            print(f" Error al calcular edad: {e}")
             return None
 
     @staticmethod

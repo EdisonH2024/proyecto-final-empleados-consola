@@ -21,7 +21,7 @@ class Area:
             self.__lista_empleados.append(documento_empleado)
             print(f"✅ Empleado {documento_empleado} agregado al área {self.__nombre_area}.")
         except Exception as e:
-            print(f"❌ Error al agregar empleado al área: {e}")
+            print(f" Error al agregar empleado al área: {e}")
 
     def guardar_en_excel(self, archivo='empleados.xlsx'):
         try:
@@ -35,7 +35,7 @@ class Area:
             # Validar si el área ya existe por ID o nombre
             for fila in hoja.iter_rows(min_row=2, values_only=True):
                 if str(fila[0]).strip() == self.__id_area or str(fila[1]).strip().title() == self.__nombre_area:
-                    print(f"⚠️ El área '{self.__nombre_area}' o ID '{self.__id_area}' ya existe. No se guardó.")
+                    print(f" El área '{self.__nombre_area}' o ID '{self.__id_area}' ya existe. No se guardó.")
                     return
 
             hoja.append([
@@ -47,44 +47,60 @@ class Area:
             wb.save(archivo)
             print("📁 Área guardada exitosamente.")
         except Exception as e:
-            print(f"❌ Error al guardar área en Excel: {e}")
+            print(f" Error al guardar área en Excel: {e}")
 
     @staticmethod
     def consultar_empleados_por_id(id_area, archivo='empleados.xlsx'):
         try:
             wb = openpyxl.load_workbook(archivo)
             if 'Areas' not in wb.sheetnames:
-                print("⚠️ La hoja 'Areas' no existe.")
+                print(" La hoja 'Areas' no existe.")
                 return
 
             hoja = wb['Areas']
+            id_area_normalizado = str(id_area).strip()
+            empleados_encontrados = None
+
             for fila in hoja.iter_rows(min_row=2, values_only=True):
-                if str(fila[0]).strip() == str(id_area).strip():
-                    empleados = fila[3].split(',') if fila[3] else []
-                    print(f"📋 Empleados en el área ID '{id_area}':")
-                    for emp in empleados:
-                        print(f"- {emp.strip()}")
-                    return
-            print(f"⚠️ Área con ID '{id_area}' no encontrada.")
+                id_en_excel = str(fila[0]).strip() if fila[0] is not None else ""
+                if id_en_excel == id_area_normalizado:
+                    empleados_encontrados = fila[3]
+                    break
+
+            if empleados_encontrados:
+                empleados = empleados_encontrados.split(',') if empleados_encontrados else []
+                print(f" Empleados en el área con ID '{id_area}':")
+                for emp in empleados:
+                    print(f"- {emp.strip()}")
+            else:
+                print(f"⚠️ Área con ID '{id_area}' no encontrada o sin empleados asignados.")
         except Exception as e:
-            print(f"❌ Error al consultar empleados por ID de área: {e}")
+            print(f" Error al consultar empleados por ID de área: {e}")
 
     @staticmethod
     def consultar_empleados_por_area(nombre_area, archivo='empleados.xlsx'):
         try:
             wb = openpyxl.load_workbook(archivo)
             if 'Areas' not in wb.sheetnames:
-                print("⚠️ La hoja 'Areas' no existe.")
+                print(" La hoja 'Areas' no existe.")
                 return
 
             hoja = wb['Areas']
+            nombre_normalizado = nombre_area.strip().title()
+            empleados_encontrados = None
+
             for fila in hoja.iter_rows(min_row=2, values_only=True):
-                if str(fila[1]).strip().title() == nombre_area.strip().title():
-                    empleados = fila[3].split(',') if fila[3] else []
-                    print(f"📋 Empleados en el área '{nombre_area}':")
-                    for emp in empleados:
-                        print(f"- {emp.strip()}")
-                    return
-            print(f"⚠️ Área '{nombre_area}' no encontrada.")
+                nombre_en_excel = str(fila[1]).strip().title() if fila[1] is not None else ""
+                if nombre_en_excel == nombre_normalizado:
+                    empleados_encontrados = fila[3]
+                    break
+
+            if empleados_encontrados:
+                empleados = empleados_encontrados.split(',') if empleados_encontrados else []
+                print(f"📋 Empleados en el área '{nombre_area}':")
+                for emp in empleados:
+                    print(f"- {emp.strip()}")
+            else:
+                print(f" Área '{nombre_area}' no encontrada o sin empleados asignados.")
         except Exception as e:
-            print(f"❌ Error al consultar empleados por nombre de área: {e}")
+            print(f" Error al consultar empleados por nombre de área: {e}")

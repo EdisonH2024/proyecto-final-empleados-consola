@@ -57,7 +57,7 @@ def menu_empleados():
                         jefe.agregar_empleado_a_cargo(emp_doc)
                     jefe.guardar_empleados_a_cargo()
                 except Exception as e:
-                    print(f"❌ Error: {e}")
+                    print(f" Error: {e}")
             case "7":
                 doc = input("Documento del jefe: ")
                 Jefe.consultar_empleados_a_cargo(doc)
